@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="GameStore.Common/GameStore.Common.csproj" />
+  <Project Path="GameStore.REST/GameStore.REST.csproj" Id="054122d1-ebf9-4085-8f68-fc6ad9217c43" />
   <Project Path="NUPP_NET_2025_301_TK_Mykhailov_Lab1/NUPP_NET_2025_301_TK_Mykhailov_Lab1.csproj" />
 </Solution>

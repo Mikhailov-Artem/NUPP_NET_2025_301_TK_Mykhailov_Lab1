@@ -1,0 +1,6 @@
+@GameStore.REST_HostAddress = http://localhost:5053
+
+GET {{GameStore.REST_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
