@@ -1,73 +1,97 @@
 using System;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Threading;
+using System.Threading.Tasks;
 using GameStore.Common.Models;
 using GameStore.Common.Services;
-using GameStore.Common.Extensions;
 
 namespace NUPP_NET_2025_301_TK_Mykhailov_Lab1
 {
     internal class Program
     {
-        static void Main(string[] args)
+        private static readonly object locker = new object();
+
+        static async Task Main(string[] args)
         {
-            CrudService<Game> gameService = new CrudService<Game>();
+            CrudServiceAsync<Game> gameService = new CrudServiceAsync<Game>();
 
-            Game game1 = new Game(
-                "Call of Duty",
-                59.99,
-                "Shooter",
-                "Activision",
-                2023
-            );
+            Console.WriteLine("Generating games...");
 
-            Game game2 = new Game(
-                "Minecraft",
-                29.99,
-                "Sandbox",
-                "Mojang",
-                2011
-            );
+            Parallel.For(0, 1000, async i =>
+            {
+                Game game = Game.CreateNew();
 
-            gameService.Create(game1);
-            gameService.Create(game2);
+                lock (locker)
+                {
+                    Console.WriteLine($"Created: {game.Name}");
+                }
 
-            Console.WriteLine("=== ALL GAMES ===");
+                await gameService.CreateAsync(game);
+            });
 
-            foreach (var game in gameService.ReadAll())
+            await Task.Delay(2000);
+
+            var games = await gameService.ReadAllAsync();
+
+            Console.WriteLine();
+            Console.WriteLine("=== STATISTICS ===");
+
+            Console.WriteLine($"Total games: {games.Count()}");
+
+            Console.WriteLine($"Min price: {games.Min(g => g.Price)}");
+
+            Console.WriteLine($"Max price: {games.Max(g => g.Price)}");
+
+            Console.WriteLine($"Average price: {games.Average(g => g.Price):F2}");
+
+            Console.WriteLine();
+
+            Console.WriteLine("=== PAGINATION ===");
+
+            var firstPage = await gameService.ReadAllAsync(1, 5);
+
+            foreach (var game in firstPage)
             {
                 game.ShowInfo();
             }
 
             Console.WriteLine();
 
-            Console.WriteLine("=== DISCOUNT ===");
+            Console.WriteLine("Saving to file...");
 
-            game1.PrintDiscount(10);
+            await gameService.SaveAsync();
 
-            Console.WriteLine();
-
-            Console.WriteLine("=== PRODUCT COUNT ===");
-
-            Product.ShowProductCount();
+            Console.WriteLine("Saved successfully!");
 
             Console.WriteLine();
 
-            Console.WriteLine("=== ORDER EVENT ===");
+            Console.WriteLine("=== Semaphore Example ===");
 
-            Order order = new Order();
+            Semaphore semaphore = new Semaphore(2, 2);
 
-            order.OrderCreated += ShowOrderMessage;
+            for (int i = 1; i <= 5; i++)
+            {
+                int taskNumber = i;
 
-            order.CreateOrder();
+                Task.Run(() =>
+                {
+                    semaphore.WaitOne();
+
+                    Console.WriteLine($"Thread {taskNumber} entered");
+
+                    Thread.Sleep(1000);
+
+                    Console.WriteLine($"Thread {taskNumber} exited");
+
+                    semaphore.Release();
+                });
+            }
 
             Console.WriteLine();
             Console.WriteLine("Press any key to exit...");
 
             Console.ReadKey();
-        }
-
-        static void ShowOrderMessage(string message)
-        {
-            Console.WriteLine(message);
         }
     }
 }
