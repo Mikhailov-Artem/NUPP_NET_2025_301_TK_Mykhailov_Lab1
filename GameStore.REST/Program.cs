@@ -1,9 +1,14 @@
+using GameStore.REST.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllers();
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(
+        "Server=(localdb)\\mssqllocaldb;Database=GameStoreDb;Trusted_Connection=True;"));
 
 builder.Services.AddEndpointsApiExplorer();
 
@@ -18,15 +23,9 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 app.UseSwagger();
 
 app.UseSwaggerUI();
-
-// ВАЖЛИВО:
-// HTTPS redirection вимкнено,
-// щоб Swagger працював без помилки CORS.
-// app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
